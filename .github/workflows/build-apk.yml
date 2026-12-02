@@ -32,12 +32,15 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+          # 禁用缓存：一次失败运行可能把"依赖找不到"的错误元数据缓存下来，
+          # 污染后续运行。这个构建干净跑一次也就 1-2 分钟，不需要缓存。
+          cache-disabled: true
 
       - name: Build debug APK
         run: |
           export ANDROID_HOME=/usr/local/lib/android/sdk
           export ANDROID_SDK_ROOT=$ANDROID_HOME
-          gradle assembleDebug --no-daemon
+          gradle assembleDebug --no-daemon --refresh-dependencies
 
       - name: Rename APK
         run: cp app/build/outputs/apk/debug/app-debug.apk WebTV-H5Pro.apk

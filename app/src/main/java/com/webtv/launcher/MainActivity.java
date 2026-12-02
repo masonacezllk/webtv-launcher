@@ -17,6 +17,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 
 /**
  * WebTV 启动器：全屏 WebView 直接打开局域网里的 WebTV 页面。
@@ -91,6 +92,7 @@ public class MainActivity extends Activity {
                         FrameLayout.LayoutParams.MATCH_PARENT,
                         FrameLayout.LayoutParams.MATCH_PARENT));
                 webView.setVisibility(View.GONE);
+                Toast.makeText(MainActivity.this, "全屏播放中 · 按返回键退出全屏", Toast.LENGTH_SHORT).show();
             }
 
             @Override
@@ -145,16 +147,21 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        // 全屏时返回键先退出全屏，不触碰网页弹层
         if (fullscreenView != null) {
             WebChromeClient c = webView.getWebChromeClient();
             if (c != null) c.onHideCustomView();
             return;
         }
-        if (webView.canGoBack()) {
-            webView.goBack();
-        } else {
-            super.onBackPressed();
-        }
+        // 其余情况先问网页：能否关掉详情/选集弹层、退出网页全屏、退出遥控器模式。
+        // 网页消费了就不走原生返回，否则按原来的 WebView 回退/退出处理。
+        webView.evaluateJavascript(
+            "(function(){try{return window.__webtvBack ? window.__webtvBack() : false;}catch(e){return false;}})()",
+            value -> {
+                if ("true".equals(value)) return;
+                if (webView.canGoBack()) webView.goBack();
+                else finish();
+            });
     }
 
     @Override

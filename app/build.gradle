@@ -1,0 +1,31 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    // 当贝 H5 Pro 是 Android 14，这里用兼容配置，覆盖绝大多数安卓电视盒子
+    namespace 'com.webtv.launcher'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.webtv.launcher'
+        minSdk 21          // Android 5.0 起，覆盖所有在役电视盒子
+        targetSdk 34       // Android 14，与 H5 Pro 对齐
+        versionCode 1
+        versionName '1.0'
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+        }
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

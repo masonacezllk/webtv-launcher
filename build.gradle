@@ -1,0 +1,5 @@
+// 顶层构建文件：Android Gradle 插件版本。
+// 用 GitHub Actions 云端编译，本机无需安装 Java / Android SDK。
+plugins {
+    id 'com.android.application' version '8.5.2' apply false
+}
